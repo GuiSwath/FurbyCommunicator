@@ -58,41 +58,25 @@ public class FurbyAudio {
         }
 
         char[] symbols = seq.toString().toCharArray();
-
-        playSweep(line, SAMPLE_RATE / 2, BASE_FREQ.get(symbols[0]), LEAD_LEN);
+        playSound(line, SAMPLE_RATE / 2, BASE_FREQ.get(symbols[0]), LEAD_LEN);
 
         IntStream.range(0, symbols.length).forEach(i -> {
             double f = BASE_FREQ.get(symbols[i]);
-            playTone(line, f);
-
+            playSound(line, f, f, BASE_LEN);
             if (i < symbols.length - 1) {
-                playSweep(line, f, BASE_FREQ.get(symbols[i + 1]), XFADE_LEN);
+                playSound(line, f, BASE_FREQ.get(symbols[i + 1]), XFADE_LEN);
             }
         });
 
-        playSweep(line, BASE_FREQ.get(symbols[symbols.length - 1]),
-                SAMPLE_RATE / 2, LEAD_LEN);
+        playSound(line, BASE_FREQ.get(symbols[symbols.length - 1]), SAMPLE_RATE / 2, LEAD_LEN);
     }
 
-    private static void playTone(@NotNull SourceDataLine line, double freq) {
-        int samples = (int) (FurbyAudio.BASE_LEN * SAMPLE_RATE);
-        byte[] buffer = new byte[samples * 2];
-
-        IntStream.range(0, samples).forEach(i -> {
-            short pcm = (short) (Math.sin(TWO_PI * freq * i / SAMPLE_RATE) * Short.MAX_VALUE);
-            buffer[i * 2] = (byte) (pcm >> 8);
-            buffer[i * 2 + 1] = (byte) pcm;
-        });
-
-        line.write(buffer, 0, buffer.length);
-    }
-
-    private static void playSweep(@NotNull SourceDataLine line, double f1, double f2, double seconds) {
+    private static void playSound(@NotNull SourceDataLine line, double fStart, double fEnd, double seconds) {
         int samples = (int) (seconds * SAMPLE_RATE);
         byte[] buffer = new byte[samples * 2];
 
         IntStream.range(0, samples).forEach(i -> {
-            double freq = f1 + (f2 - f1) * (double) i / (samples - 1);
+            double freq = fStart + (fEnd - fStart) * i / (samples - 1);
             short pcm = (short) (Math.sin(TWO_PI * freq * i / SAMPLE_RATE) * Short.MAX_VALUE);
             buffer[i * 2] = (byte) (pcm >> 8);
             buffer[i * 2 + 1] = (byte) pcm;
@@ -100,6 +84,7 @@ public class FurbyAudio {
 
         line.write(buffer, 0, buffer.length);
     }
+
 
     private static void addSilence(@NotNull SourceDataLine line, double seconds) {
         byte[] buffer = new byte[(int) (seconds * SAMPLE_RATE) * 2];
