@@ -11,4 +11,6 @@ public static void main(String[] args) {
 }
 ```
 
-OBS: Para utilizar essa API, é OBRIGATÓRIO ter algum sistema de som conectado ao computador.
+Fonte dos `Communication IDs`: [iafan/Hacksby](https://github.com/iafan/Hacksby)
+
+**OBS:** Para utilizar essa API, é OBRIGATÓRIO ter algum sistema de som conectado ao computador.
